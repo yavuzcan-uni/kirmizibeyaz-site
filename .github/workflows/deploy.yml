@@ -1,0 +1,56 @@
+name: Onizleme sitesini GitHub Pages'e yayinla
+
+# Bu workflow yalnizca GitHub Pages onizlemesi icindir.
+# Kaynak dosyalar degistirilmez; asagidaki degisiklikler sadece
+# yayina giden gecici kopyaya uygulanir:
+#   1) her sayfaya <meta name="robots" content="noindex, nofollow"> eklenir
+#   2) kirmizibeyaz.com'a isaret eden canonical etiketleri kaldirilir
+#      (Google, noindex + canonical birlikteyken noindex sinyalini
+#       canonical hedefine tasiyabiliyor -> gercek site risk altinda kalirdi)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Onizleme kopyasini arama motorlarina kapat
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in *.html; do
+            sed -i '/rel="canonical"/d' "$f"
+            sed -i '0,/<head>/s|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' "$f"
+          done
+          echo "noindex eklenen sayfa: $(grep -l 'name="robots"' *.html | wc -l) / $(ls *.html | wc -l)"
+          echo "kalan canonical: $(grep -l 'rel=\"canonical\"' *.html | wc -l)"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
