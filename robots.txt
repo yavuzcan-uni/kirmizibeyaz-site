@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /sepet
+Disallow: /hesabim/
+
+Sitemap: https://kirmizibeyaz.com/sitemap.xml

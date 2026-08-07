@@ -1,0 +1,8 @@
+# Sitede kullanilmayan ham gorseller (16MB) - yayina gerek yok
+assets/_ham/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
